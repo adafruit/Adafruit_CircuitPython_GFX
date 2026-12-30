@@ -300,12 +300,21 @@ class GFX:
         This works like a regular rect though! if radius = 0
         Will draw the outline of a rectangle with rounded corners with (x0,y0) at the top left
         """
+        # ensure that the radius will only ever half of the shortest side or less
+        radius = int(min(radius, width / 2, height / 2))
+
         # shift to correct for start point location
         x0 += radius
         y0 += radius
 
-        # ensure that the radius will only ever half of the shortest side or less
-        radius = int(min(radius, width / 2, height / 2))
+        self.vline(x0 - radius, y0, height - 2 * radius, *args, **kwargs)  # left
+        self.vline(x0 + width - radius - 1, y0, height - 2 * radius, *args, **kwargs)  # right
+        self.hline(x0, y0 + height - radius - 1, width - 2 * radius, *args, **kwargs)  # bottom
+        self.hline(x0, y0 - radius, width - 2 * radius, *args, **kwargs)  # top
+
+        # the right and bottom corners are centered one pixel inside the far edges
+        width -= 1
+        height -= 1
 
         if radius:
             f = 1 - radius
@@ -313,12 +322,6 @@ class GFX:
             ddF_y = -2 * radius
             x = 0
             y = radius
-            self.vline(x0 - radius, y0, height - 2 * radius + 1, *args, **kwargs)  # left
-            self.vline(x0 + width - radius, y0, height - 2 * radius + 1, *args, **kwargs)  # right
-            self.hline(
-                x0, y0 + height - radius + 1, width - 2 * radius + 1, *args, **kwargs
-            )  # bottom
-            self.hline(x0, y0 - radius, width - 2 * radius + 1, *args, **kwargs)  # top
             while x < y:
                 if f >= 0:
                     y -= 1
@@ -355,14 +358,18 @@ class GFX:
     def fill_round_rect(self, x0, y0, width, height, radius, *args, **kwargs):
         """Filled circle drawing function.  Will draw a filled circle with
         center at x0, y0 and the specified radius."""
+        # ensure that the radius will only ever half of the shortest side or less
+        radius = int(min(radius, width / 2, height / 2))
+
         # shift to correct for start point location
         x0 += radius
         y0 += radius
 
-        # ensure that the radius will only ever half of the shortest side or less
-        radius = int(min(radius, width / 2, height / 2))
+        self.fill_rect(x0, y0 - radius, width - 2 * radius, height, *args, **kwargs)
 
-        self.fill_rect(x0, y0 - radius, width - 2 * radius + 2, height + 2, *args, **kwargs)
+        # the right and bottom corners are centered one pixel inside the far edges
+        width -= 1
+        height -= 1
 
         if radius:
             f = 1 - radius
